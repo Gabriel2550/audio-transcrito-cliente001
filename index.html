@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exibidor de Mídias e Transcrição Pericial - Instrução Processual</title>
+
+  <!-- Google Fonts: Inter para interface técnica e Merriweather para títulos jurídicos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-dark: #0f172a;
+      --navy-card: #1e293b;
+      --navy-accent: #334155;
+      --gold-accent: #d97706;
+      --gold-light: #fef3c7;
+      --blue-accent: #2563eb;
+      --blue-light: #dbeafe;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --table-hover: #26334d;
+      --table-active: #1e3a8a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0b1329 0%, #172554 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 30px 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .main-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    /* Cabeçalho Oficial Jurídico */
+    .legal-header {
+      background: #090d16;
+      padding: 24px 32px;
+      border-bottom: 2px solid #2563eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .legal-title-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legal-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(37, 99, 235, 0.15);
+      border: 1px solid rgba(37, 99, 235, 0.4);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #60a5fa;
+    }
+
+    .legal-title h1 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .legal-title p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .badge-status {
+      background: rgba(217, 119, 6, 0.15);
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background-color: #fbbf24;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Conteúdo Principal */
+    .content-body {
+      padding: 28px 32px;
+    }
+
+    /* Barra de Seleção de Mídia Periciada */
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #60a5fa;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .media-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .media-selector {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .media-card {
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .media-card:hover {
+      border-color: #60a5fa;
+      background: #24334a;
+    }
+
+    .media-card.active {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .media-info h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .media-info p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .media-indicator {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-card.active .media-indicator {
+      border-color: #60a5fa;
+      background-color: #3b82f6;
+    }
+
+    .media-card.active .media-indicator::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    /* Área do Player de Áudio e Subtítulo */
+    .player-section {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .player-header {
+      background: #131b2e;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .subtitle-display-area {
+      min-height: 150px;
+      background: #04070d;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .subtitle-box {
+      max-width: 90%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 16px 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .subtitle-text-content {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.5;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle-time-badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #60a5fa;
+      background: rgba(37, 99, 235, 0.15);
+      padding: 2px 10px;
+      border-radius: 4px;
+    }
+
+    audio {
+      width: 100%;
+      height: 52px;
+      outline: none;
+      background-color: #111827;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Tabela de Transcrição Pericial */
+    .transcript-section {
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .transcript-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .transcript-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .legal-table th {
+      background: #0f172a;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .legal-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #2d3748;
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .legal-table tbody tr {
+      transition: background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .legal-table tbody tr:hover {
+      background: var(--table-hover);
+    }
+
+    .legal-table tbody tr.active-row {
+      background: var(--table-active);
+      border-left: 4px solid #3b82f6;
+    }
+
+    .timestamp-code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #60a5fa;
+      background: rgba(37, 99, 235, 0.12);
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .play-btn-cell {
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(37, 99, 235, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .play-btn-cell:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Rodapé Institucional */
+    .legal-footer {
+      padding: 18px 32px;
+      background: #090d16;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="main-container">
+
+    <!-- Cabeçalho Oficial Jurídico -->
+    <header class="legal-header">
+      <div class="legal-title-box">
+        <div class="legal-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 6l9-4 9 4v6c0 5.55-3.84 10.74-9 12-5.16-1.26-9-5.45-9-12V6z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="legal-title">
+          <h1>REGISTRO DE PROVAS EM ÁUDIO E TRANSCRIÇÃO</h1>
+          <p></p>
+        </div>
+      </div>
+      <div class="badge-status">
+        Documento Audio em Anexo
+      </div>
+    </header>
+
+    <div class="content-body">
+
+      <!-- Seletor de Mídia -->
+      <div class="section-label">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+          </path>
+        </svg>
+        Seleção do Arquivo de Áudio
+      </div>
+
+      <div class="media-selector">
+        <div class="media-card active" id="cardAudio1" onclick="loadAudioTrack(1)">
+          <div class="media-info">
+            <h3>Mídia 01 — Registro Fonético 01</h3>
+            <p>Arquivo: <code>audio1.mp3</code> (00:12 s)</p>
+          </div>
+          <div class="media-indicator"></div>
+        </div>
+
+        <div class="media-card" id="cardAudio2" onclick="loadAudioTrack(2)">
+          <div class="media-info">
+            <h3>Mídia 02 — Registro Fonético 02</h3>
+            <p>Arquivo: <code>audio2.mp3</code> (00:12 s)</p>
+          </div>
+          <div class="media-indicator"></div>
+        </div>
+      </div>
+
+      <!-- Player de Áudio & Legenda -->
+      <div class="player-section">
+        <div class="player-header">
+          <span id="mediaTitleHeader">Exibição: Mídia 01 (audio1.mp3)</span>
+          <span>Sincronismo: Textual / VTT Sincronizado</span>
+        </div>
+
+        <div class="subtitle-display-area">
+          <div class="subtitle-box">
+            <div class="subtitle-text-content" id="subtitleText">
+              Clique em Play no player abaixo para iniciar a execução...
+            </div>
+          </div>
+          <div class="subtitle-time-badge" id="timeBadge">00:00.00</div>
+        </div>
+
+        <audio id="audioPlayer" controls preload="metadata">
+          <source id="audioSource" src="audio1.mp3" type="audio/mp3" />
+          <track id="subtitleTrack" src="audio1.vtt" kind="subtitles" srclang="pt" label="Português" default />
+        </audio>
+      </div>
+
+      <!-- Tabela da Transcrição ipsis litteris -->
+      <div class="transcript-section">
+        <div class="transcript-header">
+          <h2>
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+              </path>
+            </svg>
+            Transcrição Textual <i></i>
+          </h2>
+          <span style="font-size: 0.8rem; color: var(--text-secondary);">Clique na linha para ir ao momento exato</span>
+        </div>
+
+        <table class="legal-table">
+          <thead>
+            <tr>
+              <th style="width: 8%;">Item</th>
+              <th style="width: 18%;">Início</th>
+              <th style="width: 18%;">Fim</th>
+              <th>Transcrição Fonética Integral</th>
+              <th style="width: 15%; text-align: center;">Execução</th>
+            </tr>
+          </thead>
+          <tbody id="transcriptTableBody">
+            <!-- Inserido via JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Rodapé Institucional -->
+    <footer class="legal-footer">
+      <div>Validação Audiovisual • Arquivos da Pasta Raiz</div>
+      <div>Sincronia Fonético-Digital • Formato VTT/MP3</div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Dados dos áudios e transcrições ipsis litteris
+    const audioData = {
+      1: {
+        title: "Exibição: Mídia 01 (audio1.mp3)",
+        audioSrc: "audio1.mp3",
+        vttSrc: "audio1.vtt",
+        cues: [
+          { id: 1, start: 0.0, end: 8.68, text: "Você é linda, eu te amo, você é o amor da minha vida você é tudo, tudo, tudo e muito mais." },
+          { id: 2, start: 11.62, end: 12.22, text: "Parabéns." }
+        ]
+      },
+      2: {
+        title: "Exibição: Mídia 02 (audio2.mp3)",
+        audioSrc: "audio2.mp3",
+        vttSrc: "audio2.vtt",
+        cues: [
+          { id: 1, start: 0.0, end: 1.46, text: "posso falar?" },
+          { id: 2, start: 2.46, end: 3.14, text: "você é gostosa!" },
+          { id: 3, start: 5.52, end: 8.84, text: "você fez uma coisa muito gostosa que eu gostei." },
+          { id: 4, start: 10.14, end: 12.24, text: "fez um parceiro bom dentro de si." }
+        ]
+      }
+    };
+
+    let currentTrackId = 1;
+    const audio = document.getElementById('audioPlayer');
+    const audioSource = document.getElementById('audioSource');
+    const subtitleTrack = document.getElementById('subtitleTrack');
+    const subtitleText = document.getElementById('subtitleText');
+    const timeBadge = document.getElementById('timeBadge');
+    const mediaTitleHeader = document.getElementById('mediaTitleHeader');
+    const transcriptTableBody = document.getElementById('transcriptTableBody');
+    const cardAudio1 = document.getElementById('cardAudio1');
+    const cardAudio2 = document.getElementById('cardAudio2');
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      const ms = Math.floor((seconds % 1) * 100);
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+    }
+
+    function renderTranscriptTable(trackId) {
+      const data = audioData[trackId];
+      transcriptTableBody.innerHTML = '';
+
+      data.cues.forEach((cue, index) => {
+        const row = document.createElement('tr');
+        row.id = `cue-row-${index}`;
+        row.onclick = () => {
+          audio.currentTime = cue.start;
+          audio.play();
+        };
+
+        row.innerHTML = `
+        <td><strong>#${cue.id.toString().padStart(2, '0')}</strong></td>
+        <td><span class="timestamp-code">${formatTime(cue.start)}</span></td>
+        <td><span class="timestamp-code">${formatTime(cue.end)}</span></td>
+        <td style="font-weight: 500;">"${cue.text}"</td>
+        <td style="text-align: center;">
+          <button class="play-btn-cell" type="button">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Ouvir
+          </button>
+        </td>
+      `;
+
+        transcriptTableBody.appendChild(row);
+      });
+    }
+
+    function loadAudioTrack(trackId) {
+      currentTrackId = trackId;
+
+      cardAudio1.classList.toggle('active', trackId === 1);
+      cardAudio2.classList.toggle('active', trackId === 2);
+
+      const data = audioData[trackId];
+      mediaTitleHeader.textContent = data.title;
+      audioSource.src = data.audioSrc;
+      subtitleTrack.src = data.vttSrc;
+
+      audio.load();
+      subtitleText.textContent = "Clique em Play no player abaixo para iniciar a execução...";
+      timeBadge.textContent = "00:00.00";
+      renderTranscriptTable(trackId);
+    }
+
+    // Atualização em tempo real
+    audio.addEventListener('timeupdate', () => {
+      const currentTime = audio.currentTime;
+      timeBadge.textContent = formatTime(currentTime);
+
+      const cues = audioData[currentTrackId].cues;
+      let activeCue = null;
+      let activeIndex = -1;
+
+      for (let i = 0; i < cues.length; i++) {
+        if (currentTime >= cues[i].start && currentTime <= cues[i].end) {
+          activeCue = cues[i];
+          activeIndex = i;
+          break;
+        }
+      }
+
+      if (activeCue) {
+        subtitleText.textContent = `"${activeCue.text}"`;
+      } else {
+        subtitleText.textContent = audio.paused ? "Clique em Play para iniciar a reprodução da mídia..." : " (Intervalo de Áudio Sem Transcrição) ";
+      }
+
+      // Destacar linha na tabela pericial
+      document.querySelectorAll('#transcriptTableBody tr').forEach((row, idx) => {
+        if (idx === activeIndex) {
+          row.classList.add('active-row');
+        } else {
+          row.classList.remove('active-row');
+        }
+      });
+    });
+
+    // Inicializa o primeiro áudio
+    renderTranscriptTable(1);
+  </script>
+
+</body>
+
+</html>
